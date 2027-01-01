@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>우왁굳 방송 일지</title>
+<style>
+:root{color-scheme:light dark}
+body{font-family:system-ui,sans-serif;max-width:640px;margin:0 auto;padding:16px;line-height:1.6;word-break:keep-all}
+details{border:1px solid #8886;border-radius:12px;padding:12px;margin:12px 0}
+summary{font-weight:700;cursor:pointer}
+h3{margin:16px 0 4px;font-size:1rem}
+ul{margin:0;padding-left:20px}
+img{width:100%;border-radius:8px;margin-top:10px}
+small{opacity:.7}
+</style></head><body>
+<h1>📌 우왁굳 방송 일지</h1>
+<small id="status"></small>
+<div id="list"></div>
+<script>
+const el=(tag,text,parent)=>{const n=document.createElement(tag);if(text)n.textContent=text;parent.appendChild(n);return n};
+const load=f=>fetch(f+"?t="+Date.now()).then(r=>r.json());
+const list=document.getElementById("list");
+load("status.json").then(s=>{document.getElementById("status").textContent=
+ "마지막 확인: "+s.checked+(s.ok?"":" ⚠️ 오류 있음")}).catch(()=>{});
+load("data.json").then(data=>{
+ data.sort((a,b)=>b.date.localeCompare(a.date)||(b.id||0)-(a.id||0));
+ data.forEach((e,i)=>{
+  const d=el("details","",list);d.open=i===0;
+  const day=new Date(e.date+"T00:00:00").toLocaleDateString("ko-KR",{year:"numeric",month:"long",day:"numeric",weekday:"short"});
+  el("summary",day+" · "+e.main_title,d);
+  if(e.thumb){const im=el("img","",d);im.src=e.thumb;im.alt="";im.referrerPolicy="no-referrer";im.onerror=()=>im.remove()}
+  if(e.people&&e.people.length)el("p","👥 "+e.people.join(", "),d);
+  [["🌅 방송 초반",e.early],["🎪 메인",e.main],["🌙 방송 후반",e.late],["📝 총정리",[e.summary]],
+   ["📅 예정",e.upcoming&&e.upcoming.length?e.upcoming:["타임라인에 언급 없음"]]].forEach(([h,items])=>{
+    el("h3",h,d);const u=el("ul","",d);(items||[]).forEach(t=>el("li",t,u))});
+  if(e.url){const a=el("a","▶ 다시보기 열기",el("p","",d));a.href=e.url}
+ });
+}).catch(()=>el("p","아직 데이터를 불러오지 못했어.",list));
+</script></body></html>
