@@ -1,7 +1,7 @@
 name: daily
 on:
   schedule:
-    - cron: "17 3 * * *"   # 한국시간 낮 12:17
+    - cron: "17 3 * * *"
   workflow_dispatch:
 permissions:
   contents: write
@@ -34,6 +34,6 @@ jobs:
         with:
           path: docs
       - uses: actions/deploy-pages@v4
-      - name: 오류가 있었으면 실패로 표시 (메일 알림)
+      - name: 오류가 있었으면 실패로 표시
         if: steps.sum.outcome == 'failure'
         run: exit 1
